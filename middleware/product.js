@@ -1,7 +1,8 @@
 const { getDB } = require('../utils/database');
 const { ObjectId } = require('mongodb');
 module.exports = class Product {
-    constructor(name, category, price, quantity, description) {
+    constructor(_id, name, category, price, quantity, description) {
+        this._id = _id;
         this.name = name;
         this.category = category;
         this.price = price;
@@ -30,13 +31,13 @@ module.exports = class Product {
             throw err;
         });
     }
-   static findById(id) {
-    const db = getDB();
+    static findById(id) {
+        const db = getDB();
 
-    return db.collection('products').findOne({
-        _id: new ObjectId(id)
-    });
-}
+        return db.collection('products').findOne({
+            _id: new ObjectId(id)
+        });
+    }
     static deleteById(id) {
         const db = getDB();
 
@@ -44,12 +45,12 @@ module.exports = class Product {
             _id: new ObjectId(id)
         });
     }
-   static updateById(id, updatedData) {
-    const db = getDB();
+    static updateById(id, updatedData) {
+        const db = getDB();
 
-    return db.collection('products').updateOne(
-        { _id: new ObjectId(id) },
-        { $set: updatedData }
-    );
-}
+        return db.collection('products').updateOne(
+            { _id: new ObjectId(id) },
+            { $set: updatedData }
+        );
+    }
 }

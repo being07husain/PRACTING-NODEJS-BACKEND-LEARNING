@@ -1,4 +1,3 @@
-const productsData = require('../data/products.json');
 const Product = require('../middleware/product');
 const db = require('../utils/database');
 exports.home = (req, res, next) => {
@@ -31,6 +30,32 @@ exports.product = (req, res, next) => {
     });
 };
 
+
+exports.productDetail = (req, res, next) => {
+
+    const id = req.params.id;
+
+    console.log("Received ID:", id);
+
+    Product.findById(id)
+        .then((product) => {
+
+            console.log("Product Found:", product);
+
+            if (!product) {
+                return res.status(404).send("Product Not Found");
+            }
+
+            res.render('productDetail', { product });
+
+        })
+        .catch(err => {
+            console.log(err);
+            res.status(500).send("Something went wrong");
+        });
+
+};
+
 exports.sellProductPage = (req, res) => {
     res.render('sell');
     console.log("SELL PAGE");
@@ -42,11 +67,13 @@ exports.addProduct = async (req, res) => {
     const { name, category, price, quantity, description } = req.body;
 
     const product = new Product(
+        id,
         name,
         category,
         Number(price),
         Number(quantity),
-        description
+        description,
+        size
     );
     try {
         await product.save();

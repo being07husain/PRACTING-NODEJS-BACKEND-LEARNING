@@ -4,6 +4,7 @@ const controllers = require('../controllers/controllers')
 userRouter.get('/', controllers.login);
 userRouter.get('/home', controllers.home);
 userRouter.get('/products', controllers.product);
+userRouter.get('/product/:id', controllers.productDetail);
 userRouter.get('/sell', controllers.sellProductPage);
 userRouter.post('/sell', controllers.addProduct);
 userRouter.get('/manageProducts', controllers.manageProducts);
