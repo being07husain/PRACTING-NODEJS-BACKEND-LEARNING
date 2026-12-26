@@ -2,6 +2,8 @@ const express = require('express');
 const userRouter = express.Router();
 const controllers = require('../controllers/controllers')
 userRouter.get('/', controllers.login);
+userRouter.get('/createUser', controllers.createUser);
+userRouter.post('/createUser', controllers.addUser);
 userRouter.get('/home', controllers.home);
 userRouter.get('/products', controllers.product);
 userRouter.get('/product/:id', controllers.productDetail);

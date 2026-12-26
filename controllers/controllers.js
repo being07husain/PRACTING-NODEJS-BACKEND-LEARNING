@@ -1,4 +1,5 @@
 const Product = require('../middleware/product');
+const Users = require('../middleware/users');
 const db = require('../utils/database');
 exports.home = (req, res, next) => {
     res.render('home');
@@ -8,6 +9,10 @@ exports.login = (req, res, next) => {
     res.render('login');
     console.log('LOGIN PAGE');
 };
+exports.createUser = (req, res, next) => {
+    res.render('createUser');
+    console.log('CREATE USER PAGE');
+}
 exports.postlogin = (req, res, next) => {
     req.session.isLoggedIn = true;
     // res.cookie('isLoggedin', true);
@@ -61,6 +66,25 @@ exports.sellProductPage = (req, res) => {
     console.log("SELL PAGE");
 };
 
+exports.addUser = async (req, res) => {
+    try {
+        const { email, name, Country, PhoneNo, password } = req.body;
+
+        console.log("Received Data:", req.body);
+
+        const user = new Users(null, email, name, Country, PhoneNo, password);
+
+        await user.save();
+
+        console.log("User successfully saved!");
+
+        return res.redirect('/home');
+
+    } catch (error) {
+        console.log("Error saving user:", error);
+        return res.status(500).send("Server Error");
+    }
+};
 exports.addProduct = async (req, res) => {
     console.log("ADD PRODUCT ROUTE HIT");
     console.log(req.body)
