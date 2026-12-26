@@ -211,6 +211,27 @@
             background: #1d4ed8;
         }
 
+        .box {
+            width: 200px;
+            padding: 5px 5px;
+            border: 2px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            font-size: 16px;
+            background-color: #f8f9fa;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .box::placeholder {
+            color: #999;
+        }
+
+        .box:focus {
+            border-color: #2563eb;
+            background-color: #fff;
+            box-shadow: 0 0 8px rgba(37, 99, 235, 0.25);
+        }
 
         /* ================= EMPTY PRODUCTS ================= */
 
@@ -311,7 +332,7 @@
             <a href="/manageProducts">Manage Products</a>
             <a href="/logout">Logout</a>
         </div>
-        <inype="text" placeholder="Search" class="box">
+        <input type="text" placeholder="Search" class="box">
     </nav>
 
 
