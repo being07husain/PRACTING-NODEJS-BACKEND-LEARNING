@@ -1,5 +1,7 @@
 const Product = require('../middleware/product');
 const Users = require('../middleware/users');
+const { check, validationResult } = require('express-validator');
+
 const db = require('../utils/database');
 exports.home = (req, res, next) => {
     res.render('home');
@@ -110,6 +112,23 @@ exports.addProduct = async (req, res) => {
     }
 };
 
+exports.authentication = [
+    check('password')
+        .isLength({ min: 8 })
+        .isStrongPassword({ minSymbols: 1, minNumbers: 1, minUppercase: 1 })
+        .withMessage('Password is too weak'),
+    // check('cpassword')
+    //     .equals(password)
+    (req, res, next) => {
+        const errors = validationResult(req);
+
+        if (!errors.isEmpty()) {
+            return res.status(400).send(errors.array());
+        }
+
+        next();
+    }
+];
 exports.deleteProduct = async (req, res) => {
     const { id } = req.params;
     console.log("DELETE PRODUCT ROUTE HIT");
