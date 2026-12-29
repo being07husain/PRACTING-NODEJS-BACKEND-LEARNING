@@ -20,4 +20,17 @@ module.exports = class Users {
                 throw err;
             });
     }
-}
+    static findOne(filter) {
+        const db = getDB();
+        const query = { ...filter };
+
+        if (query.email && typeof query.email === 'string') {
+            query.email = query.email.trim().toLowerCase();
+        }
+        if (query._id && typeof query._id === 'string') {
+            query._id = new ObjectId(query._id);
+        }
+
+        return db.collection('users').findOne(query);
+    }
+};

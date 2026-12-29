@@ -1,5 +1,6 @@
 const Product = require('../middleware/product');
 const Users = require('../middleware/users');
+const bcrypt = require('bcryptjs');
 const { check, validationResult } = require('express-validator');
 
 const db = require('../utils/database');
@@ -15,11 +16,20 @@ exports.createUser = (req, res, next) => {
     res.render('createUser');
     console.log('CREATE USER PAGE');
 }
-exports.postlogin = (req, res, next) => {
-    req.session.isLoggedIn = true;
-    // res.cookie('isLoggedin', true);
+exports.postlogin = async (req, res, next) => {
+    console.log(req.body);
+    const { email, password } = req.body;
+    const user = await Users.findOne({ email });
+    if (!user) {
+        return res.redirect('/login');
+    }
+    const passwordMatch = await bcrypt.compare(password, user.password);
+    if (!passwordMatch) {
+        return res.redirect('/login');
+    }
     res.redirect('/home');
-    console.log('homepageafterlogin');
+    console.log("homepageafterloggedin");
+
 }
 exports.logout = (req, res, next) => {
     res.cookie('isLoggedin', false);
@@ -72,18 +82,27 @@ exports.addUser = async (req, res) => {
     try {
         const { email, name, Country, PhoneNo, password } = req.body;
 
-        console.log("Received Data:", req.body);
+        if (!email || !password) {
+            return res.status(400).send("Email and password are required");
+        }
 
-        const user = new Users(null, email, name, Country, PhoneNo, password);
+        const normalizedEmail = email.trim().toLowerCase();
+
+        // Check if user already exists (using the static findOne added to Users)
+        const existingUser = await Users.findOne({ email: normalizedEmail });
+        if (existingUser) {
+            return res.status(409).send("User already exists with this email");
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 12);
+        const user = new Users(null, normalizedEmail, name, Country, PhoneNo, hashedPassword);
 
         await user.save();
 
-        console.log("User successfully saved!");
-
+        console.log("User successfully saved:", normalizedEmail);
         return res.redirect('/home');
-
     } catch (error) {
-        console.log("Error saving user:", error);
+        console.error("Error saving user:", error);
         return res.status(500).send("Server Error");
     }
 };
@@ -129,6 +148,7 @@ exports.authentication = [
         next();
     }
 ];
+
 exports.deleteProduct = async (req, res) => {
     const { id } = req.params;
     console.log("DELETE PRODUCT ROUTE HIT");
