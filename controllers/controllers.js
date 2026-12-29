@@ -1,5 +1,5 @@
-const Product = require('../middleware/product');
-const Users = require('../middleware/users');
+const Product = require('../data/product');
+const Users = require('../data/users');
 const bcrypt = require('bcryptjs');
 const { check, validationResult } = require('express-validator');
 
