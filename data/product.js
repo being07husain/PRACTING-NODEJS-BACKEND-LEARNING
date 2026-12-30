@@ -1,13 +1,17 @@
 const { getDB } = require('../utils/database');
 const { ObjectId } = require('mongodb');
 module.exports = class Product {
-    constructor(_id, name, category, price, quantity, description) {
-        this._id = _id;
+    constructor(_id, name, category, price, photo, quantity, description, size) {
+        if (_id) {
+            this._id = new ObjectId(_id);
+        }
         this.name = name;
         this.category = category;
         this.price = price;
+        this.photo = photo;
         this.quantity = quantity;
         this.description = description;
+        this.size = size;
     }
     save() {
         const db = getDB();

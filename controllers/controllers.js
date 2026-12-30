@@ -109,13 +109,14 @@ exports.addUser = async (req, res) => {
 exports.addProduct = async (req, res) => {
     console.log("ADD PRODUCT ROUTE HIT");
     console.log(req.body)
-    const { name, category, price, quantity, description } = req.body;
+    const { name, category, price, photo, quantity, description, size } = req.body;
 
     const product = new Product(
-        id,
+        null,
         name,
         category,
         Number(price),
+        photo,
         Number(quantity),
         description,
         size
