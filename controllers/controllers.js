@@ -109,8 +109,9 @@ exports.addUser = async (req, res) => {
 exports.addProduct = async (req, res) => {
     console.log("ADD PRODUCT ROUTE HIT");
     console.log(req.body)
-    const { name, category, price, photo, quantity, description, size } = req.body;
-
+    const { name, category, price, quantity, description, size } = req.body;
+    const photo = req.file ? `/uploads/${req.file.filename}` : (req.body.photo || null);
+    console.log(req.file);
     const product = new Product(
         null,
         name,
