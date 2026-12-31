@@ -2,6 +2,8 @@ const Product = require('../data/product');
 const Users = require('../data/users');
 const bcrypt = require('bcryptjs');
 const { check, validationResult } = require('express-validator');
+const fs = require('fs');
+const path = require('path');
 
 const db = require('../utils/database');
 exports.home = (req, res, next) => {
@@ -197,52 +199,67 @@ exports.getEditProduct = (req, res, next) => {
         });
 };
 
+exports.postEditProduct = async (req, res, next) => {
+    try {
+        const updateData = {};
+        const productId = req.params.id;
+        const { name, category, price, quantity, description } = req.body;
 
-// Update the product
-exports.postEditProduct = (req, res, next) => {
-    const updateData = {};
-    const productId = req.params.id;
-    const { name, category, price, photo, quantity, description } = req.body;
-
-    if (typeof name === 'string' && name.trim() !== '') {
-        updateData.name = name.trim();
-    }
-
-    if (typeof category === 'string' && category.trim() !== '') {
-        updateData.category = category.trim();
-    }
-
-    if (price !== undefined && price !== null && String(price).trim() !== '') {
-        const parsedPrice = Number(price);
-        if (!Number.isNaN(parsedPrice)) {
-            updateData.price = parsedPrice;
+        if (typeof name === 'string' && name.trim() !== '') {
+            updateData.name = name.trim();
         }
-    }
 
-    if (req.file && req.file.filename) {
-        updateData.photo = req.file.filename;
-    }
-    if (quantity !== undefined && quantity !== null && String(quantity).trim() !== '') {
-        const parsedQuantity = Number(quantity);
-        if (!Number.isNaN(parsedQuantity)) {
-            updateData.quantity = parsedQuantity;
+        if (typeof category === 'string' && category.trim() !== '') {
+            updateData.category = category.trim();
         }
-    }
 
-    if (typeof description === 'string' && description.trim() !== '') {
-        updateData.description = description.trim();
-    }
+        if (price !== undefined && price !== null && String(price).trim() !== '') {
+            const parsedPrice = Number(price);
+            if (!Number.isNaN(parsedPrice)) {
+                updateData.price = parsedPrice;
+            }
+        }
 
-    if (Object.keys(updateData).length === 0) {
-        return res.redirect('/edit-product/' + productId);
-    }
+        if (quantity !== undefined && quantity !== null && String(quantity).trim() !== '') {
+            const parsedQuantity = Number(quantity);
+            if (!Number.isNaN(parsedQuantity)) {
+                updateData.quantity = parsedQuantity;
+            }
+        }
 
-    Product.updateById(productId, updateData)
-        .then(() => {
-            res.redirect('/edit-product/' + productId);
-        })
-        .catch(err => {
-            console.log(err);
-            next(err);
-        });
+        if (typeof description === 'string' && description.trim() !== '') {
+            updateData.description = description.trim();
+        }
+
+        const existingProduct = await Product.findById(productId);
+        const hasNewFile = Boolean(req.file && req.file.filename);
+
+        if (hasNewFile) {
+            updateData.photo = req.file.filename;
+        }
+
+        if (Object.keys(updateData).length === 0) {
+            return res.redirect('/edit-product/' + productId);
+        }
+
+        await Product.updateById(productId, updateData);
+
+        if (hasNewFile && existingProduct && existingProduct.photo) {
+            const oldFilename = path.basename(existingProduct.photo);
+            if (oldFilename !== req.file.filename) {
+                const oldFilePath = path.join(__dirname, '..', 'uploads', oldFilename);
+                fs.unlink(oldFilePath, (err) => {
+                    if (err && err.code !== 'ENOENT') {
+                        console.log('Failed to delete old image:', err);
+                    }
+                });
+            }
+        }
+
+        res.redirect('/edit-product/' + productId);
+    } catch (err) {
+        console.log(err);
+        next(err);
+    }
 };
+
