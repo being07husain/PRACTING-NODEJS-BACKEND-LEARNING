@@ -81,14 +81,20 @@
 
         /* PRODUCT IMAGE / ICON */
 
-        .product-image {
-            background: #eef2ff;
-            min-height: 350px;
-            border-radius: 12px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 110px;
+        .product-icon {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .product-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
         }
 
         /* PRODUCT INFORMATION */
@@ -282,78 +288,69 @@
         <div class="product-details">
 
             <!-- PRODUCT IMAGE -->
+            <!-- PRODUCT ICON -->
+            <% const photoSrc=!product.photo ? '/images/placeholder.png' : product.photo.startsWith('/uploads/') ?
+                product.photo : `/uploads/${product.photo}`; %>
 
-            <div class="product-image">
-
-                <% if (product.category==="Clothes" || product.category==="Clothing" ) { %>
-                    👕
-                    <% } else if (product.category==="Electronics" ) { %>
-                        💻
-                        <% } else if (product.category==="Accessories" ) { %>
-                            🎧
-                            <% } else if (product.category==="Sports Equipment" ) { %>
-                                ⚽
-                                <% } else { %>
-                                    🌸
-                                    <% } %>
-
-            </div>
-
-
-            <!-- PRODUCT INFORMATION -->
-
-            <div class="product-info">
-
-                <p class="category">
-                    <%= product.category %>
-                </p>
-
-                <h1>
-                    <%= product.name %>
-                </h1>
-
-                <p class="price">
-                    ₹<%= product.price %>
-                </p>
-
-                <h3>Description</h3>
-
-                <p class="description">
-                    <%= product.description %>
-                </p>
-
-
-                <div class="details-list">
-
-                    <div class="detail-item">
-                        <span>Available Quantity</span>
-                        <span>
-                            <%= product.quantity %>
-                        </span>
-                    </div>
-
-                    <div class="detail-item">
-                        <span>Size Available</span>
-                        <span>
-                            <%= product.size || "Not specified" %>
-                        </span>
-                    </div>
-
+                <div class="product-icon">
+                    <img src="<%= photoSrc %>" alt="<%= product.name || 'Product Image' %>">
                 </div>
 
 
-                <% if (product.quantity> 0) { %>
-                    <span class="stock-status">● In Stock</span>
-                    <% } else { %>
-                        <span class="stock-status" style="background:#fee2e2;color:#dc2626;">
-                            ● Out of Stock
-                        </span>
-                        <% } %>
-                            <br>
-                            <a href="/products" class="btn">
-                                Continue Shopping
-                            </a>
-            </div>
+                <!-- PRODUCT INFORMATION -->
+
+                <div class="product-info">
+
+                    <p class="category">
+                        <%= product.category %>
+                    </p>
+
+                    <h1>
+                        <%= product.name %>
+                    </h1>
+
+                    <p class="price">
+                        ₹<%= product.price %>
+                    </p>
+
+                    <h3>Description</h3>
+
+                    <p class="description">
+                        <%= product.description %>
+                    </p>
+
+
+                    <div class="details-list">
+
+                        <div class="detail-item">
+                            <span>Available Quantity</span>
+                            <span>
+                                <%= product.quantity %>
+                            </span>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Size Available</span>
+                            <span>
+                                <%= product.size || "Not specified" %>
+                            </span>
+                        </div>
+
+                    </div>
+
+
+                    <% if (product.quantity> 0) { %>
+                        <span class="stock-status">● In Stock</span>
+                        <% } else { %>
+                            <span class="stock-status" style="background:#fee2e2;color:#dc2626;">
+                                ● Out of Stock
+                            </span>
+                            <% } %>
+                                <br>
+                                <a href="/products" class="btn">
+                                    Continue Shopping
+                                </a>
+                </div>
         </div>
     </main>
 </body>

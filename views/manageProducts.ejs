@@ -76,7 +76,7 @@
 
         .product-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 25px;
         }
 
@@ -85,9 +85,12 @@
 
         .product-card {
             background: white;
-            padding: 20px;
+            padding: 10px;
+            width: 300px;
             border-radius: 12px;
+
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+
             transition: 0.2s;
         }
 
@@ -100,15 +103,21 @@
         /* ================= PRODUCT ICON ================= */
 
         .product-icon {
-            height: 160px;
-            background: #eef2ff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 60px;
+            width: 100%;
+            height: 200px;
+            background: #ffffff;
             border-radius: 10px;
             margin-bottom: 20px;
+            overflow: hidden;
         }
+
+        .product-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
 
 
         /* ================= PRODUCT DETAILS ================= */
@@ -327,98 +336,77 @@
 
 
                             <!-- PRODUCT ICON -->
+                            <% const photoSrc=!product.photo ? '/images/placeholder.png' :
+                                product.photo.startsWith('/uploads/') ? product.photo : `/uploads/${product.photo}`; %>
 
-                            <div class="product-icon">
+                                <div class="product-icon">
+                                    <img src="<%= photoSrc %>" alt="<%= product.name || 'Product Image' %>">
+                                </div>
 
-                                <% if (product.category==="Clothes" ) { %>
+                                <!-- CATEGORY -->
 
-                                    👕
+                                <p class="category">
 
-                                    <% } else if (product.category==="Electronics" ) { %>
+                                    <%= product.category %>
 
-                                        💻
-
-                                        <% } else if (product.category==="Accessories" ) { %>
-
-                                            🎧
-
-                                            <% } else if (product.category==="Sports Equipment" ) { %>
-
-                                                ⚽
-
-                                                <% } else { %>
-
-                                                    🌸
-
-                                                    <% } %>
-
-                            </div>
+                                </p>
 
 
-                            <!-- CATEGORY -->
+                                <!-- PRODUCT NAME -->
 
-                            <p class="category">
+                                <h2>
 
-                                <%= product.category %>
+                                    <%= product.name %>
 
-                            </p>
-
-
-                            <!-- PRODUCT NAME -->
-
-                            <h2>
-
-                                <%= product.name %>
-
-                            </h2>
+                                </h2>
 
 
-                            <!-- BRAND -->
+                                <!-- BRAND -->
 
-                            <p class="brand">
+                                <p class="brand">
 
-                                Brand: <%= product.brand %>
+                                    Brand: <%= product.brand %>
 
-                            </p>
-
-
-                            <!-- PRICE -->
-
-                            <p class="price">
-
-                                ₹<%= product.price %>
-
-                            </p>
+                                </p>
 
 
-                            <!-- STOCK -->
+                                <!-- PRICE -->
 
-                            <p class="stock">
+                                <p class="price">
 
-                                Available: <%= product.quantity %>
+                                    ₹<%= product.price %>
 
-                            </p>
-
-
-                            <!-- EDIT + DELETE BUTTONS -->
-
-                            <div class="button-container">
+                                </p>
 
 
-                                <!-- EDIT -->
+                                <!-- STOCK -->
 
-                                <form action="/edit-product/<%= product._id %>" method="POST" style="flex: 1;">
-                                    <button type="submit" class="btn edit-btn" style="width: 100%;">
-                                        ✏️ Edit
-                                    </button>
-                                </form>
-                                <!-- DELETE -->
-                                <form action="/products/delete/<%= product._id %>" method="POST" style="flex: 1;">
-                                    <button type="submit" class="btn delete-btn" style="width: 100%;">
-                                        🗑 Delete
-                                    </button>
-                                </form>
-                            </div>
+                                <p class="stock">
+
+                                    Available: <%= product.quantity %>
+
+                                </p>
+
+
+                                <!-- EDIT + DELETE BUTTONS -->
+
+                                <div class="button-container">
+
+
+                                    <!-- EDIT -->
+
+                                    <form action="/edit-product/<%= product._id %>" method="POST" style="flex: 1;">
+                                        <button type="submit" class="btn edit-btn" style="width: 100%;">
+                                            ✏️ Edit
+                                        </button>
+                                    </form>
+                                    <!-- DELETE -->
+                                    <form action="/products/delete/<%= product._id %>" method="POST" style="flex: 1;">
+                                        <button type="submit" class="btn delete-btn" style="width: 100%;">
+                                            🗑 Delete
+                                        </button>
+                                    </form>
+                                </div>
                         </div>
                         <% }) %>
                 </div>
