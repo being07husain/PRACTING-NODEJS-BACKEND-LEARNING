@@ -200,19 +200,47 @@ exports.getEditProduct = (req, res, next) => {
 
 // Update the product
 exports.postEditProduct = (req, res, next) => {
+    const updateData = {};
     const productId = req.params.id;
+    const { name, category, price, photo, quantity, description } = req.body;
 
-    Product.updateById(productId, {
-        name: req.body.name,
-        category: req.body.category,
-        price: Number(req.body.price),
-        quantity: Number(req.body.quantity),
-        description: req.body.description
-    })
+    if (typeof name === 'string' && name.trim() !== '') {
+        updateData.name = name.trim();
+    }
+
+    if (typeof category === 'string' && category.trim() !== '') {
+        updateData.category = category.trim();
+    }
+
+    if (price !== undefined && price !== null && String(price).trim() !== '') {
+        const parsedPrice = Number(price);
+        if (!Number.isNaN(parsedPrice)) {
+            updateData.price = parsedPrice;
+        }
+    }
+
+    if (req.file && req.file.filename) {
+        updateData.photo = req.file.filename;
+    }
+    if (quantity !== undefined && quantity !== null && String(quantity).trim() !== '') {
+        const parsedQuantity = Number(quantity);
+        if (!Number.isNaN(parsedQuantity)) {
+            updateData.quantity = parsedQuantity;
+        }
+    }
+
+    if (typeof description === 'string' && description.trim() !== '') {
+        updateData.description = description.trim();
+    }
+
+    if (Object.keys(updateData).length === 0) {
+        return res.redirect('/edit-product/' + productId);
+    }
+
+    Product.updateById(productId, updateData)
         .then(() => {
             res.redirect('/edit-product/' + productId);
         })
-
         .catch(err => {
             console.log(err);
             next(err);
